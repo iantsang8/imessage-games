@@ -1,0 +1,22 @@
+#root {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+input {
+  width: 100px;
+  padding: 8px;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+hr {
+  margin: 28px 0;
+}
