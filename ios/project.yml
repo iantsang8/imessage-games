@@ -1,0 +1,59 @@
+name: IMessageGames
+
+options:
+  deploymentTarget:
+    iOS: "17.0"
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+
+targets:
+  # The containing app that packages our extension.
+  GameHost:
+    type: application
+    platform: iOS
+    sources:
+      - path: App
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.imessagegames
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: Message Games
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        UILaunchScreen: {}
+    dependencies:
+      - target: MessagesExtension
+        embed: true
+
+  # The code and interface running inside Messages.
+  MessagesExtension:
+    type: app-extension.messages
+    platform: iOS
+    sources:
+      - path: MessagesExtension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.imessagegames.messages
+        APPLICATION_EXTENSION_API_ONLY: YES
+    info:
+      path: MessagesExtension/Info.plist
+      properties:
+        CFBundleDisplayName: Message Games
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.message-payload-provider
+          NSExtensionMainStoryboard: MainInterface
+
+# A scheme names the collection of targets to build.
+schemes:
+  GameHost:
+    build:
+      targets:
+        GameHost: all
