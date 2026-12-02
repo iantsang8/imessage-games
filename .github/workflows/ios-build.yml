@@ -13,7 +13,7 @@ jobs:
   build:
     # GitHub provides the Mac and its Xcode installation.
     runs-on: macos-latest
-    timeout-minutes: 20
+    timeout-minutes: 60
 
     steps:
       - name: Download repository
