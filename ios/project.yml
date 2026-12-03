@@ -51,9 +51,25 @@ targets:
           NSExtensionPointIdentifier: com.apple.message-payload-provider
           NSExtensionMainStoryboard: MainInterface
 
+  MessagesUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: UITests
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.imessagegames.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: GameHost
+    dependencies:
+      - target: GameHost
+
 # A scheme names the collection of targets to build.
 schemes:
   GameHost:
     build:
       targets:
         GameHost: all
+    test:
+      targets:
+        - MessagesUITests

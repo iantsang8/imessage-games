@@ -1,0 +1,101 @@
+import XCTest
+
+final class MessagesLoopbackTests: XCTestCase {
+    private let messages = XCUIApplication(
+        bundleIdentifier: "com.apple.MobileSMS"
+    )
+
+    func testBothSides() {
+        // Stop immediately if a required screen or control is missing.
+        continueAfterFailure = false
+        messages.launch()
+
+        // Always retain a screenshot and UI description, even on failure.
+        defer { capture("Final screen") }
+
+        let marker = "Loopback-\(UUID().uuidString.prefix(8))"
+
+        // These fragments identify the two numbers in your screenshot.
+        openConversation("888")
+        sendText(marker)
+
+        returnToList()
+        openConversation("555")
+
+        // The receiver must see the unique text sent from the first side.
+        let received = messages.staticTexts.containing(
+            NSPredicate(format: "label CONTAINS %@", marker)
+        ).firstMatch
+
+        XCTAssertTrue(
+            received.waitForExistence(timeout: 20),
+            "The second conversation did not receive the message."
+        )
+        capture("Receiver got message")
+
+        let reply = "Reply-\(marker)"
+        sendText(reply)
+
+        returnToList()
+        openConversation("888")
+
+        let returned = messages.staticTexts.containing(
+            NSPredicate(format: "label CONTAINS %@", reply)
+        ).firstMatch
+
+        XCTAssertTrue(
+            returned.waitForExistence(timeout: 20),
+            "The first conversation did not receive the reply."
+        )
+        capture("Sender got reply")
+    }
+
+    private func openConversation(_ number: String) {
+        let conversation = messages.staticTexts.containing(
+            NSPredicate(format: "label CONTAINS %@", number)
+        ).firstMatch
+
+        XCTAssertTrue(conversation.waitForExistence(timeout: 10))
+        conversation.tap()
+    }
+
+    private func sendText(_ text: String) {
+        let composer = messages.textViews.firstMatch
+        XCTAssertTrue(composer.waitForExistence(timeout: 10))
+        composer.tap()
+        composer.typeText(text)
+
+        // Match common accessibility names for Messages' Send control.
+        let send = messages.buttons.matching(
+            NSPredicate(
+                format: "identifier == %@ OR label == %@",
+                "sendButton", "Send"
+            )
+        ).firstMatch
+
+        XCTAssertTrue(send.waitForExistence(timeout: 10))
+        XCTAssertTrue(send.isEnabled)
+        send.tap()
+    }
+
+    private func returnToList() {
+        let back = messages.navigationBars.buttons.element(boundBy: 0)
+        XCTAssertTrue(back.waitForExistence(timeout: 10))
+        back.tap()
+    }
+
+    private func capture(_ name: String) {
+        let screenshot = XCTAttachment(
+            screenshot: XCUIScreen.main.screenshot()
+        )
+        screenshot.name = name
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+
+        // Lists accessible controls so we can diagnose selector mismatches.
+        let hierarchy = XCTAttachment(string: messages.debugDescription)
+        hierarchy.name = "\(name) - controls"
+        hierarchy.lifetime = .keepAlways
+        add(hierarchy)
+    }
+}

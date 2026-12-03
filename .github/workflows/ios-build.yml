@@ -49,6 +49,10 @@ jobs:
           xcrun simctl list devices available --json > devices.json
 
           SIMULATOR_ID=$(python3 - <<'PY'
+          
+          # Make the selected device available to subsequent workflow steps.
+          echo "SIMULATOR_ID=$SIMULATOR_ID" >> "$GITHUB_ENV"
+
           import json
 
           with open("devices.json") as file:
@@ -97,3 +101,35 @@ jobs:
           name: simulator-screenshots
           path: ios/screenshots/*.png
           if-no-files-found: error
+
+      - name: Test sender and receiver
+        working-directory: ios
+        run: |
+          xcodebuild \
+            -project IMessageGames.xcodeproj \
+            -scheme GameHost \
+            -configuration Debug \
+            -destination "platform=iOS Simulator,id=$SIMULATOR_ID" \
+            -derivedDataPath build \
+            -resultBundlePath Loopback.xcresult \
+            -parallel-testing-enabled NO \
+            CODE_SIGNING_ALLOWED=NO \
+            test
+
+      - name: Export test screenshots and diagnostics
+        if: always()
+        run: |
+          if [ -d ios/Loopback.xcresult ]; then
+            xcrun xcresulttool export attachments \
+              --path ios/Loopback.xcresult \
+              --output-path ios/test-artifacts
+          fi
+
+      - name: Upload test evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: loopback-test-evidence
+          path: |
+            ios/test-artifacts/
+            ios/Loopback.xcresult/
