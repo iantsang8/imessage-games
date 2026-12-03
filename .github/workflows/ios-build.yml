@@ -82,10 +82,18 @@ jobs:
           mkdir -p screenshots
           xcrun simctl io "$SIMULATOR_ID" screenshot \
             screenshots/host-app.png
+          
+          # Open Apple's Messages app on the same simulated iPhone.
+          xcrun simctl launch "$SIMULATOR_ID" com.apple.MobileSMS
 
-      - name: Upload screenshot
+          # Allow startup screens and the conversation list to render.
+          sleep 5
+          xcrun simctl io "$SIMULATOR_ID" screenshot \
+            screenshots/messages-start.png
+
+      - name: Upload screenshots
         uses: actions/upload-artifact@v7
         with:
-          name: simulator-screenshot
-          path: ios/screenshots/host-app.png
+          name: simulator-screenshots
+          path: ios/screenshots/*.png
           if-no-files-found: error
