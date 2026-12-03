@@ -41,3 +41,51 @@ jobs:
             -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO \
             build
+
+      - name: Boot simulator and launch app
+        working-directory: ios
+        run: |
+          # Find an available iPhone rather than hardcoding a model.
+          xcrun simctl list devices available --json > devices.json
+
+          SIMULATOR_ID=$(python3 - <<'PY'
+          import json
+
+          with open("devices.json") as file:
+              devices = json.load(file)["devices"]
+
+          for runtime, entries in devices.items():
+              if ".iOS-" not in runtime:
+                  continue
+              for device in entries:
+                  if device["name"].startswith("iPhone"):
+                      print(device["udid"])
+                      raise SystemExit(0)
+
+          raise SystemExit("No available iPhone simulator found")
+          PY
+          )
+
+          # Start the virtual iPhone and wait for boot to finish.
+          xcrun simctl boot "$SIMULATOR_ID"
+          xcrun simctl bootstatus "$SIMULATOR_ID" -b
+
+          # Installing the containing app also installs its extension.
+          xcrun simctl install "$SIMULATOR_ID" \
+            build/Build/Products/Debug-iphonesimulator/GameHost.app
+
+          xcrun simctl launch "$SIMULATOR_ID" \
+            com.example.imessagegames
+
+          # Allow the screen to render before capturing it.
+          sleep 5
+          mkdir -p screenshots
+          xcrun simctl io "$SIMULATOR_ID" screenshot \
+            screenshots/host-app.png
+
+      - name: Upload screenshot
+        uses: actions/upload-artifact@v7
+        with:
+          name: simulator-screenshot
+          path: ios/screenshots/host-app.png
+          if-no-files-found: error
