@@ -20,7 +20,7 @@ final class MessagesLoopbackTests: XCTestCase {
         sendText(marker)
 
         returnToList()
-        openConversation("555")
+        openConversation("564")
 
         // The receiver must see the unique text sent from the first side.
         let received = messages.staticTexts.containing(
@@ -57,6 +57,14 @@ final class MessagesLoopbackTests: XCTestCase {
 
         XCTAssertTrue(conversation.waitForExistence(timeout: 10))
         conversation.tap()
+
+        // Verify the opened conversation using its header.
+        let title = messages.buttons["ConversationTitle"]
+        XCTAssertTrue(title.waitForExistence(timeout: 10))
+        XCTAssertTrue(
+            title.label.contains(number),
+            "Opened the wrong conversation: \(title.label)"
+        )
     }
 
     private func sendText(_ text: String) {
