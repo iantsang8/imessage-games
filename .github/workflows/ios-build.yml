@@ -42,7 +42,7 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             build
 
-            - name: Boot simulator and launch app
+      - name: Boot simulator and launch app
         working-directory: ios
         run: |
           xcrun simctl list devices available --json > devices.json
