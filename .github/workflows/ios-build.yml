@@ -42,17 +42,12 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             build
 
-      - name: Boot simulator and launch app
+            - name: Boot simulator and launch app
         working-directory: ios
         run: |
-          # Find an available iPhone rather than hardcoding a model.
           xcrun simctl list devices available --json > devices.json
 
           SIMULATOR_ID=$(python3 - <<'PY'
-          
-          # Make the selected device available to subsequent workflow steps.
-          echo "SIMULATOR_ID=$SIMULATOR_ID" >> "$GITHUB_ENV"
-
           import json
 
           with open("devices.json") as file:
@@ -69,6 +64,9 @@ jobs:
           raise SystemExit("No available iPhone simulator found")
           PY
           )
+
+          # Back in Bash: share the ID with subsequent workflow steps.
+          echo "SIMULATOR_ID=$SIMULATOR_ID" >> "$GITHUB_ENV"
 
           # Start the virtual iPhone and wait for boot to finish.
           xcrun simctl boot "$SIMULATOR_ID"
