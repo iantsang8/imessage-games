@@ -60,8 +60,12 @@ final class MessagesLoopbackTests: XCTestCase {
     }
 
     private func sendText(_ text: String) {
-        let composer = messages.textViews.firstMatch
-        XCTAssertTrue(composer.waitForExistence(timeout: 10))
+        // Use the exact field identifier shown in the simulator's control list.
+        let composer = messages.textFields["messageBodyField"]
+        XCTAssertTrue(
+            composer.waitForExistence(timeout: 10),
+            "Could not find the message composer."
+        )
         composer.tap()
         composer.typeText(text)
 
