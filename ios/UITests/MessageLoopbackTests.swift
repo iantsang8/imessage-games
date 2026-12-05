@@ -5,13 +5,19 @@ final class MessagesLoopbackTests: XCTestCase {
         bundleIdentifier: "com.apple.MobileSMS"
     )
 
+    // tearDown runs even when a failed assertion aborts the test.
+    override func tearDownWithError() throws {
+        capture("Final screen")
+        if testRun?.hasSucceeded == false {
+            print("MESSAGES_UI_FAILURE\n\(messages.debugDescription)")
+        }
+    }
+
     func testBothSides() {
         // Stop immediately if a required screen or control is missing.
         continueAfterFailure = false
         messages.launch()
 
-        // Always retain a screenshot and UI description, even on failure.
-        defer { capture("Final screen") }
 
         let marker = "Loopback-\(UUID().uuidString.prefix(8))"
 
@@ -22,9 +28,9 @@ final class MessagesLoopbackTests: XCTestCase {
         returnToList()
         openConversation("564")
 
-        // The receiver must see the unique text sent from the first side.
-        let received = messages.staticTexts.containing(
-            NSPredicate(format: "label CONTAINS %@", marker)
+        // Bubble content is exposed as TextView.value, not StaticText.label.
+        let received = messages.collectionViews["TranscriptCollectionView"].textViews.matching(
+            NSPredicate(format: "value == %@", marker)
         ).firstMatch
 
         XCTAssertTrue(
@@ -39,8 +45,8 @@ final class MessagesLoopbackTests: XCTestCase {
         returnToList()
         openConversation("888")
 
-        let returned = messages.staticTexts.containing(
-            NSPredicate(format: "label CONTAINS %@", reply)
+        let returned = messages.collectionViews["TranscriptCollectionView"].textViews.matching(
+            NSPredicate(format: "value == %@", reply)
         ).firstMatch
 
         XCTAssertTrue(
@@ -91,7 +97,7 @@ final class MessagesLoopbackTests: XCTestCase {
     }
 
     private func returnToList() {
-        let back = messages.navigationBars.buttons.element(boundBy: 0)
+        let back = messages.buttons["BackButton"]
         XCTAssertTrue(back.waitForExistence(timeout: 10))
         back.tap()
     }
