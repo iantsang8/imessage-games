@@ -115,12 +115,14 @@ final class MessagesLoopbackTests: XCTestCase {
         ).firstMatch
         XCTAssertTrue(send.waitForExistence(timeout: 10), "Send button missing.")
         XCTAssertTrue(send.isEnabled, "Send button disabled.")
+        waitUntilHittable(send)
         send.tap()
     }
 
     private func returnToList() {
         let back = messages.buttons["BackButton"]
         XCTAssertTrue(back.waitForExistence(timeout: 10), "Conversation back button missing.")
+        waitUntilHittable(back)
         back.tap()
     }
 
@@ -161,6 +163,19 @@ final class MessagesLoopbackTests: XCTestCase {
         ).firstMatch
         XCTAssertTrue(card.waitForExistence(timeout: 20), "Score \(score) card missing.")
         card.tap()
+    }
+
+    private func waitUntilHittable(_ element: XCUIElement) {
+        // An element may exist in the hierarchy while covered by expanded UI.
+        let expectation = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "hittable == true"),
+            object: element
+        )
+        XCTAssertEqual(
+            XCTWaiter.wait(for: [expectation], timeout: 15),
+            .completed,
+            "Control exists but is not tappable: \(element)"
+        )
     }
 
     private func capture(_ name: String) {

@@ -128,6 +128,11 @@ final class MessagesViewController: MSMessagesAppViewController {
             DispatchQueue.main.async {
                 self?.statusLabel.text = error?.localizedDescription
                     ?? "Ready—tap Send in Messages."
+
+                // Received cards open expanded; reveal Messages\' Send control.
+                if error == nil && self?.presentationStyle == .expanded {
+                    self?.requestPresentationStyle(.compact)
+                }
             }
         }
     }
