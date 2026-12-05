@@ -16,7 +16,7 @@ final class MessagesLoopbackTests: XCTestCase {
         // XCTest can abort assertions before Swift defer runs; use tearDown.
         capture("Final screen")
         if testRun?.hasSucceeded == false {
-            print("MESSAGES_UI_FAILURE\n\(messages.debugDescription)")
+            print("MESSAGES_UI_SNAPSHOT\n\(messages.debugDescription)")
         }
     }
 
@@ -131,14 +131,27 @@ final class MessagesLoopbackTests: XCTestCase {
         let game = messages.descendants(matching: .any).matching(
             NSPredicate(format: "label == %@", "Message Games")
         ).firstMatch
-        if !game.waitForExistence(timeout: 3) {
+        // Newer iOS versions put additional apps below the visible list.
+        let menu = messages.collectionViews.matching(
+            NSPredicate(format: "identifier != %@", "TranscriptCollectionView")
+        ).firstMatch
+        for attempt in 0..<6 {
+            if game.waitForExistence(timeout: 1) && game.isHittable {
+                game.tap()
+                return
+            }
+            capture("Apps menu page \(attempt)")
             let more = messages.descendants(matching: .any).matching(
                 NSPredicate(format: "label == %@", "More")
             ).firstMatch
-            if more.exists { more.tap() }
+            if more.exists && more.isHittable {
+                more.tap()
+            } else {
+                XCTAssertTrue(menu.exists, "Scrollable apps menu missing.")
+                menu.swipeUp()
+            }
         }
-        XCTAssertTrue(game.waitForExistence(timeout: 10), "Message Games missing from apps menu.")
-        game.tap()
+        XCTFail("Message Games missing after searching the apps menu.")
     }
 
     private func openScoreCard(_ score: Int) {
