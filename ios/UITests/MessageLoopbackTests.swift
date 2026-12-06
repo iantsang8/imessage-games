@@ -157,11 +157,12 @@ final class MessagesLoopbackTests: XCTestCase {
     }
 
     private func openScoreCard(_ score: Int) {
-        // Cards may be accessible as a cell, button, or nested label.
-        let card = transcript.descendants(matching: .any).matching(
-            NSPredicate(format: "label CONTAINS %@", "I scored \(score). Beat me!")
+        // Session summaries repeat the caption; only the Link opens the card.
+        let card = transcript.links.matching(
+            NSPredicate(format: "label == %@", "I scored \(score). Beat me!")
         ).firstMatch
         XCTAssertTrue(card.waitForExistence(timeout: 20), "Score \(score) card missing.")
+        waitUntilHittable(card)
         card.tap()
     }
 
