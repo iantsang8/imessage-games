@@ -4,6 +4,9 @@ name: iOS compile check
 on:
   push:
     branches: ["main"]
+    paths:
+      - "ios/**"
+      - ".github/workflows/ios-build.yml"
   workflow_dispatch:
 
 permissions:

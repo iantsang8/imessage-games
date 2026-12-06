@@ -1,0 +1,42 @@
+name: Web game checks
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "src/**"
+      - "public/**"
+      - "package*.json"
+      - "*config*.json"
+      - "vite.config.ts"
+      - "index.html"
+      - ".oxlintrc.json"
+      - ".github/workflows/web-check.yml"
+  pull_request:
+    paths:
+      - "src/**"
+      - "public/**"
+      - "package*.json"
+      - "*config*.json"
+      - "vite.config.ts"
+      - "index.html"
+      - ".oxlintrc.json"
+      - ".github/workflows/web-check.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
